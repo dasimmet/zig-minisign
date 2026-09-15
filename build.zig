@@ -30,7 +30,7 @@ pub fn build(b: *std.Build) void {
         // Build minzign cli
         const exe = b.addExecutable(.{
             .name = "minizign",
-            .root_module = b.createModule(.{
+            .root_module = b.addModule("minizign-exe", .{
                 .root_source_file = b.path("src/main.zig"),
                 .target = target,
                 .optimize = optimize,
