@@ -21,11 +21,17 @@ pub fn build(b: *std.Build) void {
     const resolved_target = target.result;
     const is_freestanding = resolved_target.os.tag == .freestanding;
 
-    if (!is_freestanding) {
-        const clap = b.dependency("clap", .{
+    const no_cli = b.option(
+        bool,
+        "no-cli",
+        "do not build the command line tool",
+    ) orelse false;
+
+    if (!no_cli and !is_freestanding) cli: {
+        const clap = b.lazyDependency("clap", .{
             .target = target,
             .optimize = optimize,
-        });
+        }) orelse break :cli;
 
         // Build minzign cli
         const exe = b.addExecutable(.{
@@ -49,10 +55,7 @@ pub fn build(b: *std.Build) void {
         const run_cmd = b.addRunArtifact(exe);
         run_cmd.step.dependOn(b.getInstallStep());
 
-        if (b.args) |args| {
-            run_cmd.addArgs(args);
-        }
-
+        run_cmd.addPassthruArgs();
         const run_step = b.step("run", "Run the app");
         run_step.dependOn(&run_cmd.step);
     }
